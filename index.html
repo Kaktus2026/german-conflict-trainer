@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>德语高压场景沟通训练器</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --soft: #f1f5f9;
+      --muted: #64748b;
+      --text: #0f172a;
+      --border: #e2e8f0;
+      --accent: #10b981;
+      --accent-2: #0f172a;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --shadow: 0 12px 30px rgba(15, 23, 42, .06);
+      --r: 24px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1400px; margin: 0 auto; padding: 18px; }
+    h1 { margin: 0 0 10px; font-size: clamp(28px, 4vw, 44px); line-height: 1.12; letter-spacing: -.02em; }
+    .lead { color: var(--muted); max-width: 1040px; font-size: 16px; }
+    .badges { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+    .badge { padding: 8px 14px; border-radius: 999px; border:1px solid var(--border); background:#fff; font-size:14px; color:#334155; }
+    .alert { margin-top: 18px; border:1px solid var(--warn-border); background: var(--warn-bg); border-radius: 16px; padding: 14px 16px; color: #854d0e; font-size: 14px; }
+    .layout { display:grid; grid-template-columns: 380px 1fr; gap:22px; margin-top: 22px; align-items:start; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius: var(--r); box-shadow: var(--shadow); overflow:hidden; }
+    .card-head { padding: 22px 22px 10px; }
+    .card-title { font-size: 22px; font-weight: 800; margin: 0 0 4px; }
+    .card-desc { margin:0; color: var(--muted); font-size: 14px; }
+    .card-body { padding: 18px 22px 22px; }
+    .grid { display:grid; gap:18px; }
+    .field label { display:block; margin-bottom:8px; font-size:14px; font-weight:700; }
+    select, input[type="range"] { width:100%; }
+    select { padding:12px 14px; border-radius:16px; border:1px solid var(--border); background:#fff; color:var(--text); font-size:15px; }
+    input[type="range"] { accent-color: var(--accent); }
+    .small { font-size:12px; color: var(--muted); margin-top: 6px; }
+    .toggle { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px 14px; border:1px solid var(--border); border-radius:18px; background:#fff; cursor:pointer; }
+    .toggle b { font-size:14px; }
+    .switch { position:relative; width:58px; height:30px; border-radius:999px; background:#cbd5e1; flex:0 0 auto; transition: background .2s ease; }
+    .switch::after { content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.13); transition: transform .2s ease; }
+    .switch.on { background: var(--accent); }
+    .switch.on::after { transform: translateX(28px); }
+    .btn-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .btn { appearance:none; border:none; background: var(--accent-2); color:#fff; border-radius:18px; padding:12px 16px; cursor:pointer; font-size:14px; font-weight:700; }
+    .btn:hover { opacity:.95; }
+    .btn.secondary { background:#e2e8f0; color:#0f172a; }
+    .btn.green { background: var(--accent); color:#052e24; }
+    .btn.light { background:#fff; color:#0f172a; border:1px solid rgba(255,255,255,.18); }
+    .status { font-size:13px; color:var(--muted); }
+    .mode-box { border:1px dashed #cbd5e1; border-radius:18px; padding:12px 14px; background:#fff; }
+    .mode-title { font-size:13px; font-weight:800; margin-bottom:6px; }
+    .mode-desc { font-size:13px; color:var(--muted); }
+
+    .hero-card-top { display:flex; justify-content:space-between; align-items:center; gap:12px; padding: 22px; background: linear-gradient(135deg, #0f172a, #334155); color:#fff; flex-wrap:wrap; }
+    .scene-tag { color: rgba(255,255,255,.8); font-size:14px; }
+    .scene-title { font-size: clamp(24px, 3vw, 32px); font-weight: 800; margin: 2px 0 4px; }
+    .scene-context { color: rgba(255,255,255,.82); font-size: 14px; }
+    .top-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+    .timer-box { min-width:120px; padding:12px 16px; border-radius:18px; background: rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); }
+    .timer-box.running { background: rgba(16,185,129,.18); border-color: rgba(167,243,208,.36); }
+    .timer-label { font-size:12px; color: rgba(255,255,255,.8); }
+    .timer-value { font-size: 32px; font-weight:800; line-height:1.1; }
+    .main-stack { display:grid; gap:22px; }
+    .two-col { display:grid; grid-template-columns: 1fr 1fr; gap:18px; }
+    .panel { border:1px solid var(--border); border-radius:24px; background: var(--soft); overflow:hidden; }
+    .panel-head { padding:18px 18px 8px; display:flex; align-items:start; justify-content:space-between; gap:10px; }
+    .panel-title { font-size:19px; font-weight:800; margin:0 0 4px; }
+    .panel-badge { color:var(--muted); font-size:13px; }
+    .panel-body { padding: 0 18px 18px; }
+    .speech-box { min-height: 148px; border:1px solid var(--border); border-radius:18px; background:#fff; padding:16px; }
+    .speech-text { font-size:18px; font-weight:700; line-height:1.7; }
+    .translation { margin-top:12px; font-size:14px; color:var(--muted); }
+    .muted-note { font-size:14px; color:var(--muted); }
+    .helper-pill { display:inline-block; margin-top:10px; border-radius:999px; background:#eff6ff; color:#1e40af; padding:6px 10px; font-size:12px; }
+    .subgrid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    .outline-box { background:#fff; border:1px dashed #cbd5e1; border-radius:18px; padding:16px; }
+    .colloquial-tags { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .tag { background:#eef2ff; color:#3730a3; border-radius:999px; font-size:12px; padding:6px 10px; }
+
+    .record-grid { display:grid; grid-template-columns: 1.1fr .9fr; gap:22px; }
+    .meter { width:100%; height:8px; border-radius:999px; background:#e2e8f0; overflow:hidden; }
+    .meter > span { display:block; height:100%; width:0%; background: linear-gradient(90deg, #10b981, #34d399); transition: width .2s ease; }
+    .audio-card { border:1px solid var(--border); border-radius:18px; padding:14px; background:#fff; }
+    .audio-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+    audio { width:100%; margin-top: 12px; }
+
+    .bottom-grid { display:grid; grid-template-columns: 1.05fr .95fr; gap:22px; }
+    .phrase-grid { display:grid; grid-template-columns: 1fr 1fr; gap:14px; }
+    .group { background: var(--soft); border:1px solid var(--border); border-radius:20px; padding:14px; }
+    .group-title { font-weight:800; margin-bottom:10px; }
+    .phrase-item { width:100%; text-align:left; border:1px solid var(--border); background:#fff; border-radius:16px; padding:12px 13px; margin-bottom:10px; cursor:pointer; }
+    .phrase-item:last-child { margin-bottom:0; }
+    .phrase-de { font-size:14px; font-weight:700; line-height:1.6; }
+    .phrase-zh { font-size:12px; color:var(--muted); margin-top:4px; }
+    .tip-box { padding:15px 16px; background:var(--soft); border:1px solid var(--border); border-radius:18px; }
+    .tip-box.green { background:#ecfdf5; border-color:#bbf7d0; }
+    .tip-title { font-weight:800; margin-bottom:6px; }
+    .placeholder { border:1px dashed #cbd5e1; border-radius:18px; background:#fff; padding:16px; color:var(--muted); }
+    ul { margin:0; padding-left: 18px; }
+    li { margin: 6px 0; }
+
+    @media (max-width: 1160px) {
+      .layout, .two-col, .subgrid, .record-grid, .bottom-grid, .phrase-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 780px) {
+      .container { padding:14px; }
+      .btn-row { grid-template-columns:1fr; }
+      .card-head, .card-body, .hero-card-top, .panel-head, .panel-body { padding-left:16px; padding-right:16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section>
+      <h1>德语高压场景沟通训练器</h1>
+      <div class="lead">By 抽象的Kaktus🌵</div>
+      <div class="alert">
+        这个训练器不会生成人身侮辱、歧视、威胁或“恶性对骂”内容；它帮助你在高压现实场景中练习更快的德语听力、录音跟读、边界表达和问题解决。
+      </div>
+    </section>
+
+    <div class="layout">
+      <aside class="card">
+        <div class="card-head">
+          <div class="card-title">训练设置</div>
+          <p class="card-desc">选择场景、语速与口语风格模式</p>
+        </div>
+        <div class="card-body grid">
+          <div class="field">
+            <label for="sceneSelect">场景</label>
+            <select id="sceneSelect"></select>
+          </div>
+
+          <div class="field">
+            <label for="modeSelect">口语风格模式</label>
+            <select id="modeSelect">
+              <option value="neutral">neutral（偏标准）</option>
+              <option value="umgangssprachlich">umgangssprachlich（日常口语）</option>
+              <option value="genervt">genervt（更急更冲）</option>
+              <option value="bitchy">bitchy（阴阳怪气 / 被动攻击）</option>
+            </select>
+          </div>
+
+          <div class="mode-box">
+            <div class="mode-title">当前模式说明</div>
+            <div class="mode-desc" id="modeDesc">—</div>
+          </div>
+
+          <div class="field">
+            <label for="speedRange">基础语速：<span id="speedLabel">1.00x</span></label>
+            <input id="speedRange" type="range" min="0.90" max="1.30" step="0.05" value="1.00" />
+            
+          </div>
+
+          <button type="button" class="toggle" id="toggleSubtitles"><b>字幕（德语）</b><span class="switch" id="switchSubtitles"></span></button>
+          <button type="button" class="toggle" id="toggleChinese"><b>中文提示</b><span class="switch on" id="switchChinese"></span></button>
+
+          <div class="btn-row">
+            <button class="btn" id="btnNext">换一组</button>
+            <button class="btn secondary" id="btnReset">重置</button>
+          </div>
+
+          <div class="status" id="voiceStatus">语音状态：正在等待浏览器可用的德语语音…</div>
+          <div class="status" id="recordingStatus">录音状态：待机</div>
+        </div>
+      </aside>
+
+      <main class="main-stack">
+        <section class="card">
+          <div class="hero-card-top">
+            <div>
+              <div class="scene-tag">当前场景</div>
+              <div class="scene-title" id="sceneTitle">—</div>
+              <div class="scene-context" id="sceneContext">—</div>
+              <div class="colloquial-tags" id="modeTags"></div>
+            </div>
+            <div class="top-actions">
+              <div class="timer-box" id="timerBox">
+                <div class="timer-label">反应倒计时</div>
+                <div class="timer-value" id="timerValue">8s</div>
+              </div>
+              <button class="btn light" id="btnStart">开始 8 秒训练</button>
+            </div>
+          </div>
+
+          <div class="card-body grid">
+            <div class="two-col">
+              <section class="panel">
+                <div class="panel-head">
+                  <div>
+                    <div class="panel-title">对方的话（当前模式）</div>
+                    <div class="panel-badge">听力输入</div>
+                  </div>
+                  <button class="btn secondary" id="playOpener">播放</button>
+                </div>
+                <div class="panel-body">
+                  <div class="speech-box">
+                    <div class="speech-text" id="openerText">—</div>
+                    <div class="muted-note" id="openerNoSubtitle" style="display:none;">字幕已关闭。请点击播放，仅通过听力判断内容。</div>
+                    <div class="translation" id="openerZh"></div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-head">
+                  <div>
+                    <div class="panel-title">你的稳健回应</div>
+                    <div class="panel-badge">推荐说法</div>
+                  </div>
+                  <button class="btn secondary" id="playResponse">播放</button>
+                </div>
+                <div class="panel-body">
+                  <div class="speech-box">
+                    <div class="speech-text" id="responseText">—</div>
+                    <div class="translation" id="responseZh"></div>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <div class="subgrid">
+              <section class="panel">
+                <div class="panel-head">
+                  <div>
+                    <div class="panel-title">更强硬但仍然安全的边界表达</div>
+                    <div class="panel-badge">适合对方持续无礼或语气很冲时使用</div>
+                  </div>
+                </div>
+                <div class="panel-body grid">
+                  <div class="speech-box" style="min-height:auto;">
+                    <div class="speech-text" id="strongerText">—</div>
+                    <div class="translation" id="strongerZh"></div>
+                  </div>
+                  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button class="btn secondary" id="playStronger">朗读这句</button>
+                    <button class="btn green" id="btnShadowStrong">跟读这句</button>
+                  </div>
+                </div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-head">
+                  <div>
+                    <div class="panel-title">即时反应任务</div>
+                    <div class="panel-badge">先听对方一句，然后在 8 秒内自己用德语说出回应</div>
+                  </div>
+                </div>
+                <div class="panel-body grid">
+                  <div class="outline-box">
+                    <div class="muted-note">任务模板</div>
+                    <ol>
+                      <li>先稳住：<strong>Einen Moment bitte.</strong></li>
+                      <li>再设边界：<strong>Bitte sprechen Sie normal mit mir.</strong></li>
+                      <li>最后推进解决：<strong>Sagen Sie mir bitte konkret, was jetzt der nächste Schritt ist.</strong></li>
+                    </ol>
+                  </div>
+                  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button class="btn" id="btnDrill">播放并开始训练</button>
+                    <button class="btn secondary" id="btnNext2">随机新题</button>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section class="record-grid">
+          <section class="card">
+            <div class="card-head">
+              <div class="card-title">麦克风录音 + 跟读</div>
+              <p class="card-desc">录下你自己的德语，或者跟着示范句做 shadowing 训练。</p>
+            </div>
+            <div class="card-body grid">
+              <div class="audio-card">
+                <div style="font-weight:800; margin-bottom:6px;">当前录音目标</div>
+                <div class="muted-note" id="recordingTarget">暂未指定</div>
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:14px;">
+                  <div>
+                    <div style="font-size:13px; color:var(--muted);">录音时长</div>
+                    <div style="font-size:28px; font-weight:800;" id="recordTime">0:00</div>
+                  </div>
+                  <div style="min-width:160px; width:50%;">
+                    <div class="meter"><span id="recordMeter"></span></div>
+                    <div class="small">这里只做简单动画提示，不做自动评分。</div>
+                  </div>
+                </div>
+                <div class="audio-actions">
+                  <button class="btn green" id="btnRecordFree">开始自由录音</button>
+                  <button class="btn secondary" id="btnStopRecord">停止录音</button>
+                  <button class="btn secondary" id="btnPlayRecord">播放我的录音</button>
+                  <button class="btn secondary" id="btnClearRecord">清空录音</button>
+                </div>
+                <audio id="userAudio" controls style="display:none;"></audio>
+              </div>
+
+              <div class="audio-card">
+                <div style="font-weight:800; margin-bottom:6px;">Shadowing 跟读模式</div>
+                <div class="muted-note" id="shadowTarget">当前未开始跟读</div>
+                <div class="helper-pill" id="shadowPhase">状态：待机</div>
+                <div class="audio-actions">
+                  <button class="btn green" id="btnShadowOpener">跟读对方这句</button>
+                  <button class="btn green" id="btnShadowResponse">跟读推荐回应</button>
+                  <button class="btn secondary" id="btnCancelShadow">取消跟读</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div class="card-title">四档口语风格说明</div>
+              <p class="card-desc">切换后，系统会把同一类场景改写成不同说话风格。</p>
+            </div>
+            <div class="card-body grid">
+              <div class="tip-box">
+                <div class="tip-title">neutral（偏标准）</div>
+                <div>较标准、较清晰，适合先建立基础理解。</div>
+              </div>
+              <div class="tip-box">
+                <div class="tip-title">umgangssprachlich（日常口语）</div>
+                <div>更自然、更像现实生活里会听到的表达，带更多真实口头语。</div>
+              </div>
+              <div class="tip-box">
+                <div class="tip-title">genervt（更急更冲）</div>
+                <div>语气更烦、更直接、更压迫，但仍然不越界。</div>
+              </div>
+              <div class="tip-box green">
+                <div class="tip-title">bitchy（阴阳怪气 / 被动攻击）</div>
+                <div>更像德国人常见的冷嘲、带刺、被动攻击式表达。</div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section class="bottom-grid">
+          <section class="card">
+            <div class="card-head">
+              <div class="card-title">实用表达库</div>
+              <p class="card-desc">不靠脏话，也能在高压中保护自己、把话说清楚。</p>
+            </div>
+            <div class="card-body"><div class="phrase-grid" id="phraseGrid"></div></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div class="card-title">训练建议</div>
+              <p class="card-desc">帮助你把“能听懂”转化成“能马上回应”。</p>
+            </div>
+            <div class="card-body grid" id="tipsArea"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const GLOBAL_SPEED_BOOST = 0.975;
+
+    const MODE_META = {
+      neutral: { label: 'neutral', desc: '偏标准、偏清晰，适合先建立基础理解。', tags: ['标准', '清晰', '易理解'] },
+      umgangssprachlich: { label: 'umgangssprachlich', desc: '更像现实生活里会听到的自然说法，带更多真实口头语。', tags: ['日常口语', '自然', '更多口头语'] },
+      genervt: { label: 'genervt', desc: '更急更冲、更不耐烦，但仍然不越界。', tags: ['急躁', '更直接', '更压迫'] },
+      bitchy: { label: 'bitchy', desc: '德国式阴阳怪气 / 被动攻击风格，更冷、更带刺。', tags: ['阴阳怪气', '带刺', '被动攻击'] }
+    };
+    const FILLERS = ['also', 'mal ehrlich', 'ganz ehrlich', 'jetzt mal', 'na gut', 'so läuft das nicht', 'das ist doch nicht Ihr Ernst'];
+
+    const BASE_SCENARIOS = [
+      {
+        id: 'office',
+        label: '办公室',
+        place: 'Büro / Arbeitsplatz',
+        context: '同事或对接方语气急、带压力地质问你。',
+        openerCore: [
+          { de: 'Warum ist das noch nicht fertig? Ich warte seit gestern darauf.', zh: '为什么这个还没完成？我从昨天就在等。' },
+          { de: 'So können wir nicht arbeiten. Das hätten Sie längst schicken müssen.', zh: '这样没法工作。您早就该把这个发过来了。' },
+          { de: 'Sagen Sie mir bitte konkret, wer das hier verursacht hat.', zh: '请您直接告诉我，这件事到底是谁造成的。' }
+        ],
+        responseCore: [
+          { de: 'Ich verstehe den Druck. Bitte bleiben Sie trotzdem sachlich.', zh: '我理解现在压力很大，但请您还是保持理性。' },
+          { de: 'Lassen Sie uns kurz die Fakten sortieren, dann lösen wir das sauber.', zh: '我们先把事实理清楚，然后把这件事处理好。' },
+          { de: 'Ich kümmere mich sofort darum, aber Vorwürfe helfen uns gerade nicht weiter.', zh: '我会马上处理，但现在互相指责没有帮助。' }
+        ],
+        strongerCore: [
+          { de: 'Ich bin bereit, das zu klären. Wenn der Ton so bleibt, beenden wir das Gespräch kurz.', zh: '我愿意把事情说清楚。如果还是这种语气，我们先暂停这段对话。' },
+          { de: 'Sagen Sie bitte klar, was Sie jetzt konkret brauchen. Dann kommen wir schneller weiter.', zh: '请明确说出您现在具体需要什么。这样我们能更快推进。' }
+        ]
+      },
+      {
+        id: 'supermarket',
+        label: '超市',
+        place: 'Supermarkt / Kasse',
+        context: '排队、结账、插队或商品问题引发的高压对话。',
+        openerCore: [
+          { de: 'Können Sie bitte etwas schneller machen? Hier warten noch andere Leute.', zh: '您能不能稍微快一点？这里还有别人在等。' },
+          { de: 'Sie stehen hier im Weg. Merken Sie das nicht?', zh: '您挡路了，您没注意到吗？' },
+          { de: 'Das ist offensichtlich falsch. Warum diskutieren wir darüber noch?', zh: '这明显就是错的。我们为什么还要继续争？' }
+        ],
+        responseCore: [
+          { de: 'Ich mache schon. Bitte reden Sie trotzdem normal mit mir.', zh: '我已经在处理了。请您还是正常一点跟我说话。' },
+          { de: 'Ich gehe sofort zur Seite. So ein Ton ist nicht nötig.', zh: '我马上让开。这种语气没有必要。' },
+          { de: 'Dann schauen wir uns den Kassenbon kurz in Ruhe an.', zh: '那我们一起冷静地看一下小票。' }
+        ],
+        strongerCore: [
+          { de: 'Wenn es ein Problem gibt, klären wir das an der Information oder mit der Filialleitung.', zh: '如果有问题，我们去服务台或者找店长处理。' },
+          { de: 'Über die Sache können wir reden, aber nicht in diesem Ton.', zh: '事情可以谈，但我不接受这种语气。' }
+        ]
+      },
+      {
+        id: 'street',
+        label: '马路 / 路上',
+        place: 'Straße / Gehweg / Fahrradweg',
+        context: '行人、自行车、开车时的突然指责或急躁。',
+        openerCore: [
+          { de: 'Passen Sie auf. Sie können hier nicht einfach stehen bleiben.', zh: '您注意一点。您不能就这么停在这儿。' },
+          { de: 'So ein Verhalten ist wirklich unglaublich.', zh: '这种行为真的很离谱。' },
+          { de: 'Machen Sie Platz und diskutieren Sie nicht ewig weiter.', zh: '您先让开，别一直没完没了地争。' }
+        ],
+        responseCore: [
+          { de: 'Ich habe Sie verstanden. Bitte halten Sie erst mal Abstand.', zh: '我明白您的意思了。现在请您先保持距离。' },
+          { de: 'Wir können das ruhig klären, aber nicht so aggressiv.', zh: '我们可以冷静地说清楚，但不要这么有攻击性。' },
+          { de: 'Ich gehe einen Schritt rüber. Sie müssen mich deswegen nicht anbrüllen.', zh: '我会往旁边让一步。您没必要因为这个对我大吼。' }
+        ],
+        strongerCore: [
+          { de: 'Wenn Sie weiter so auf mich zugehen, hole ich Unterstützung.', zh: '如果您继续这样逼近我，我会找人帮忙。' },
+          { de: 'Bleiben Sie bitte sachlich oder gehen Sie einfach weiter.', zh: '请您理性一点，不然就请直接离开。' }
+        ]
+      },
+      {
+        id: 'hospital',
+        label: '医院',
+        place: 'Krankenhaus / Praxis / Anmeldung',
+        context: '前台、预约、等待时间、手续等导致的紧张沟通。',
+        openerCore: [
+          { de: 'Sie müssen warten wie alle anderen auch. Das wurde Ihnen gesagt.', zh: '您得像其他人一样等着。这个已经跟您说过了。' },
+          { de: 'Ohne die Unterlagen kann ich hier nichts für Sie machen.', zh: '没有这些材料，我这边什么都办不了。' },
+          { de: 'Bitte stellen Sie nicht immer wieder dieselbe Frage.', zh: '请不要一直重复问同一个问题。' }
+        ],
+        responseCore: [
+          { de: 'Ich verstehe das. Dann erklären Sie mir bitte kurz den nächsten Schritt.', zh: '我明白。那么请您简单告诉我下一步该怎么做。' },
+          { de: 'Dann sagen Sie mir bitte konkret, welche Unterlagen noch fehlen.', zh: '那请您具体告诉我，到底还缺哪些材料。' },
+          { de: 'Ich frage nur noch mal nach, damit ich hier nichts falsch mache.', zh: '我再确认一次，只是为了避免我这里出错。' }
+        ],
+        strongerCore: [
+          { de: 'Wenn nötig, spreche ich bitte mit jemandem, der mir das ruhig erklären kann.', zh: '如果有需要，我想和一位能冷静解释的人沟通。' },
+          { de: 'Ich brauche eine klare Auskunft und kein Anschreien.', zh: '我需要清楚的信息，而不是被吼。' }
+        ]
+      },
+      {
+        id: 'mall',
+        label: '商场 / 退换货',
+        place: 'Einkaufszentrum / Service',
+        context: '退换货、排队、服务态度不耐烦等场景。',
+        openerCore: [
+          { de: 'So geht das hier nicht. Lesen Sie bitte erst mal die Regeln.', zh: '这里不是这么处理的。请您先看一下规定。' },
+          { de: 'Nein, das nehmen wir so nicht einfach zurück.', zh: '不，这个我们不能这样直接退。' },
+          { de: 'Ich habe Ihnen das schon einmal erklärt.', zh: '这个我已经给您解释过一次了。' }
+        ],
+        responseCore: [
+          { de: 'Dann zeigen Sie mir bitte kurz die Regel, auf die Sie sich beziehen.', zh: '那请您给我看一下，您刚才依据的是哪条规定。' },
+          { de: 'Gut, dann sagen Sie mir bitte konkret, welche Optionen ich jetzt habe.', zh: '好的，那请您具体告诉我，我现在有哪些选项。' },
+          { de: 'Ich höre zu. Erklären Sie es mir bitte noch einmal kurz und klar.', zh: '我在听。请您再简短清楚地说明一次。' }
+        ],
+        strongerCore: [
+          { de: 'Dann würde ich jetzt bitte gern mit der zuständigen Person sprechen.', zh: '那我现在想和负责的人直接谈。' },
+          { de: 'Wir können das gern sachlich lösen. Sonst beende ich das Gespräch hier.', zh: '这件事可以理性解决。否则我就先结束这段对话。' }
+        ]
+      }
+    ];
+
+
+    const SCENE_LIBRARY = [
+      {
+        id: 'neighbor', label: '邻居（噪音）', place: 'Nachbarschaft / Wohnung', context: '邻居制造噪音、深夜扰民、公共空间使用引发冲突。',
+        openerCore: [
+          { de: 'Könnten Sie bitte etwas leiser sein?', zh: '您能稍微小声一点吗？' },
+          { de: 'Also, es ist schon ziemlich laut...', zh: '说真的，这已经挺吵了……' },
+          { de: 'Das geht echt zu weit, es ist viel zu laut!', zh: '这真的太过了，实在太吵了！' },
+          { de: 'Interessant, dass hier manche denken, sie wohnen allein.', zh: '真有意思，有些人好像觉得整栋楼只有自己住。' }
+        ],
+        responseCore: [
+          { de: 'Danke für den Hinweis. Ich reduziere den Lärm sofort.', zh: '谢谢提醒，我马上把声音降下来。' },
+          { de: 'Ich verstehe das. Lassen Sie uns kurz ruhig besprechen, was genau stört.', zh: '我明白。我们冷静说一下，具体是什么影响到您了。' }
+        ],
+        strongerCore: [
+          { de: 'Wir können das sachlich klären, aber bitte ohne passiv-aggressive Kommentare.', zh: '这件事可以理性解决，但请不要再阴阳怪气。' },
+          { de: 'Wenn es ein Problem gibt, sprechen wir kurz konkret darüber und dann ist es erledigt.', zh: '如果有问题，我们就具体说清楚，然后解决掉。' }
+        ]
+      },
+      {
+        id: 'hausverwaltung', label: '房东 / Hausverwaltung', place: 'Wohnung / Hausverwaltung', context: '维修拖延、押金、合同或物业处理迟缓引发的不满。',
+        openerCore: [
+          { de: 'Wann wird das Problem endlich behoben?', zh: '这个问题到底什么时候才能解决？' },
+          { de: 'Ich warte jetzt echt schon lange…', zh: '我真的已经等很久了……' },
+          { de: 'Hier passiert einfach gar nichts!', zh: '这里根本什么都没发生！' },
+          { de: 'Service scheint hier wohl ein Fremdwort zu sein.', zh: '看来“服务”这个词在这里是不存在的。' }
+        ],
+        responseCore: [
+          { de: 'Ich verstehe Ihren Ärger. Bitte sagen Sie mir konkret, worauf Sie heute eine Antwort brauchen.', zh: '我理解您的不满。请您明确说一下，今天您需要我回复的具体是什么。' },
+          { de: 'Lassen Sie uns kurz die offenen Punkte sortieren, dann geht nichts unter.', zh: '我们把未解决的点简短理一下，这样就不会遗漏。' }
+        ],
+        strongerCore: [
+          { de: 'Ich hätte das bitte gern schriftlich mit einem klaren Zeitrahmen.', zh: '我希望您书面确认，并给出明确时间表。' },
+          { de: 'Wenn das heute nicht geklärt wird, leite ich es an die zuständige Stelle weiter.', zh: '如果今天不能解决，我会转交给相应负责人。' }
+        ]
+      },
+      {
+        id: 'parcel', label: '快递员 / 包裹', place: 'Lieferung / Paket', context: '包裹显示已送达，但实际未收到，或投递方式有问题。',
+        openerCore: [
+          { de: 'Ich habe das Paket nicht erhalten.', zh: '我没有收到这个包裹。' },
+          { de: 'Bei mir ist nichts angekommen…', zh: '我这边什么都没收到……' },
+          { de: 'Das Paket ist weg, das geht gar nicht!', zh: '包裹不见了，这根本不行！' },
+          { de: 'Klar, einfach irgendwo abstellen und hoffen, oder?', zh: '当然，随便一放然后碰运气，是吧？' }
+        ],
+        responseCore: [
+          { de: 'Laut System sollte es da sein. Lassen Sie uns bitte kurz prüfen, wo es abgelegt wurde.', zh: '系统里显示应该已送达。我们来核对一下具体放在哪里了。' },
+          { de: 'Ich notiere das sofort und brauche dann die genaue Zustellinformation.', zh: '我马上记录这个情况，然后需要准确的投递信息。' }
+        ],
+        strongerCore: [
+          { de: 'Wenn das nicht nachvollziehbar dokumentiert ist, melde ich den Vorgang offiziell.', zh: '如果没有清楚的配送记录，我会正式申诉。' },
+          { de: 'Ich brauche jetzt eine klare Aussage, nicht nur Vermutungen.', zh: '我现在需要明确答复，而不是猜测。' }
+        ]
+      },
+      {
+        id: 'restaurant', label: '餐厅', place: 'Restaurant / Café', context: '久等不上菜、账单有误、服务态度不耐烦。',
+        openerCore: [
+          { de: 'Wir warten schon ziemlich lange.', zh: '我们已经等挺久了。' },
+          { de: 'Kommt unser Essen bald?', zh: '我们的菜还要多久？' },
+          { de: 'Das dauert viel zu lange hier!', zh: '这里也太慢了！' },
+          { de: 'Wenn man Zeit mitbringt, ist das hier wohl der perfekte Laden.', zh: '如果时间很多，这里大概就是完美餐厅了。' }
+        ],
+        responseCore: [
+          { de: 'Danke für die Rückmeldung. Ich frage sofort in der Küche nach.', zh: '谢谢反馈，我马上去厨房确认。' },
+          { de: 'Ich verstehe den Ärger. Geben Sie mir bitte einen Moment, dann kläre ich das.', zh: '我理解您的不满。请给我一点时间，我马上处理。' }
+        ],
+        strongerCore: [
+          { de: 'Wir können das gern sauber lösen, aber bitte bleiben wir respektvoll.', zh: '这件事可以好好解决，但请保持基本尊重。' },
+          { de: 'Wenn Sie möchten, holen wir jetzt direkt die verantwortliche Person dazu.', zh: '如果您愿意，我们现在可以直接叫负责人过来。' }
+        ]
+      },
+      {
+        id: 'taxi', label: '打车 / Uber', place: 'Taxi / Ride', context: '司机绕路、费用争议或沟通不顺造成冲突。',
+        openerCore: [
+          { de: 'Ist das der kürzeste Weg?', zh: '这是最短路线吗？' },
+          { de: 'Ähm, das ist aber ein Umweg, oder?', zh: '呃，这看起来有点绕路吧？' },
+          { de: 'Warum fahren Sie so kompliziert?!', zh: '您为什么要这么绕着开？！' },
+          { de: 'Na klar, ein kleiner Umweg schadet dem Preis ja nicht.', zh: '当然，稍微绕一下路，价格肯定不会受影响，对吧。' }
+        ],
+        responseCore: [
+          { de: 'Ich kann die Route gern kurz erklären. Dann sehen wir direkt, was am sinnvollsten ist.', zh: '我可以简短解释一下路线，这样我们马上就能判断哪种最合适。' },
+          { de: 'Lassen Sie uns bitte bei den Fakten bleiben: Strecke, Zeit und Preis.', zh: '我们就看事实：路线、时间和价格。' }
+        ],
+        strongerCore: [
+          { de: 'Wenn die Route strittig ist, dokumentieren wir das direkt in der App.', zh: '如果对路线有争议，我们就直接在 App 里记录。' },
+          { de: 'Ich diskutiere gern sachlich, aber nicht in diesem Ton.', zh: '我可以理性讨论，但不是以这种语气。' }
+        ]
+      },
+      {
+        id: 'hairdresser', label: '理发店', place: 'Friseursalon', context: '理发结果与预期不符，双方开始争执。',
+        openerCore: [
+          { de: 'Das entspricht nicht ganz meiner Vorstellung.', zh: '这和我想要的效果不太一样。' },
+          { de: 'Also, ganz ehrlich, das sieht anders aus…', zh: '说真的，这看起来和我说的不一样……' },
+          { de: 'Das habe ich so nicht gesagt!', zh: '我可不是这么说的！' },
+          { de: 'Interessante Interpretation von „nur ein bisschen kürzer“.', zh: '把“稍微短一点”理解成这样，也挺有创意。' }
+        ],
+        responseCore: [
+          { de: 'Zeigen Sie mir bitte noch einmal genau, was Sie meinten, dann passe ich es an.', zh: '请您再具体指出一下您的意思，我再帮您调整。' },
+          { de: 'Lassen Sie uns ruhig schauen, was sich noch korrigieren lässt.', zh: '我们冷静看看，还有哪些地方可以修整。' }
+        ],
+        strongerCore: [
+          { de: 'Ich möchte jetzt eine konkrete Lösung hören, nicht nur Kommentare.', zh: '我现在需要具体解决方案，而不是评论。' },
+          { de: 'Wenn wir uns nicht einigen, sprechen wir bitte mit der verantwortlichen Person.', zh: '如果我们无法达成一致，就请找负责人来处理。' }
+        ]
+      },
+      {
+        id: 'gym', label: '健身房', place: 'Fitnessstudio', context: '器械占用、会员规则或训练区冲突。',
+        openerCore: [
+          { de: 'Wie lange brauchen Sie noch?', zh: '您还要用多久？' },
+          { de: 'Bist du gleich fertig?', zh: '你快好了吗？' },
+          { de: 'Du blockierst das Gerät die ganze Zeit!', zh: '你一直霸占着这个器械！' },
+          { de: 'Mach ruhig dein Wohnzimmer draus.', zh: '行啊，干脆把这儿当你家客厅吧。' }
+        ],
+        responseCore: [
+          { de: 'Noch zwei Sätze, dann sind Sie dran.', zh: '我还有两组，之后就轮到您。' },
+          { de: 'Wir können uns gern abwechseln, dann geht es für beide schneller.', zh: '我们可以轮流用，这样对双方都更快。' }
+        ],
+        strongerCore: [
+          { de: 'Wir teilen uns das Gerät oder ich hole das Personal dazu.', zh: '我们要么轮流用，要么我叫工作人员来。' },
+          { de: 'So ein Ton bringt hier niemanden weiter.', zh: '这种语气对谁都没有帮助。' }
+        ]
+      },
+      {
+        id: 'traincar', label: '车厢内', place: 'Zug / U-Bahn / S-Bahn', context: '车厢里打电话太大声、占座、影响他人。',
+        openerCore: [
+          { de: 'Könnten Sie etwas leiser sprechen?', zh: '您能说话小声一点吗？' },
+          { de: 'Muss das so laut sein?', zh: '一定要这么大声吗？' },
+          { de: 'Das hier ist kein Wohnzimmer!', zh: '这里又不是你家客厅！' },
+          { de: 'Wir alle dürfen übrigens mithören, danke dafür.', zh: '顺便一提，我们大家都被迫一起听，谢谢。' }
+        ],
+        responseCore: [
+          { de: 'Verstanden, ich spreche leiser.', zh: '明白，我会小声一点。' },
+          { de: 'Danke für den Hinweis. Ich beende das Gespräch gleich.', zh: '谢谢提醒，我马上结束这个通话。' }
+        ],
+        strongerCore: [
+          { de: 'Wenn es Sie weiter stört, sprechen wir bitte normal weiter oder lassen es ganz.', zh: '如果您还觉得受影响，我们就正常说，或者到此为止。' },
+          { de: 'Wir müssen das hier nicht eskalieren lassen.', zh: '我们没必要在这里把事情升级。' }
+        ]
+      },
+      {
+        id: 'bikepath', label: '自行车道', place: 'Fahrradweg', context: '行人占用自行车道，或骑车人态度激烈。',
+        openerCore: [
+          { de: 'Das hier ist ein Fahrradweg.', zh: '这里是自行车道。' },
+          { de: 'Das ist eigentlich für Räder…', zh: '这其实是给自行车走的……' },
+          { de: 'Runter vom Radweg!', zh: '离开自行车道！' },
+          { de: 'Schilder sind wohl optional, was?', zh: '看来标志牌对你来说是可选项，是吧？' }
+        ],
+        responseCore: [
+          { de: 'Verstanden, ich gehe sofort rüber.', zh: '知道了，我马上过去。' },
+          { de: 'Kein Problem, ich mache Platz. Sie brauchen mich nicht anzuschreien.', zh: '没问题，我会让开。您没必要冲我吼。' }
+        ],
+        strongerCore: [
+          { de: 'Ich gehe zur Seite, aber bitte bleiben Sie respektvoll.', zh: '我会让开，但请保持基本尊重。' },
+          { de: 'Ein Hinweis reicht völlig, Sie müssen nicht so aggressiv werden.', zh: '提醒一句就够了，没必要这么咄咄逼人。' }
+        ]
+      },
+      {
+        id: 'parking', label: '停车场', place: 'Parkplatz / Tiefgarage', context: '占车位、停车不规范或出入受阻引发争执。',
+        openerCore: [
+          { de: 'Sie stehen auf meinem Platz.', zh: '您停在我的车位上了。' },
+          { de: 'Das ist eigentlich meiner…', zh: '这个其实是我的位置……' },
+          { de: 'So kann man echt nicht parken!', zh: '真不能这么停车！' },
+          { de: 'Ist „innerhalb der Linien“ zu kompliziert?', zh: '“停在线内”对你来说很难理解吗？' }
+        ],
+        responseCore: [
+          { de: 'Ich prüfe das sofort und fahre notfalls gleich weg.', zh: '我马上确认，如果有问题就立刻开走。' },
+          { de: 'Lassen Sie uns kurz sachlich klären, welcher Platz gemeint ist.', zh: '我们理性确认一下，到底是哪个车位。' }
+        ],
+        strongerCore: [
+          { de: 'Wenn das Ihr Platz ist, löse ich das jetzt direkt. Aber bitte ohne Beleidigungen.', zh: '如果这确实是您的车位，我现在就处理。但请不要辱骂。' },
+          { de: 'Wir machen jetzt ein Foto und klären das sauber.', zh: '我们现在拍照记录，然后按流程解决。' }
+        ]
+      },
+      {
+        id: 'bank', label: '银行', place: 'Bank / Schalter', context: '手续费、冻结、账户问题让客户和柜台争执。',
+        openerCore: [
+          { de: 'Könnten Sie die Gebühr erklären?', zh: '您能解释一下这笔手续费吗？' },
+          { de: 'Wofür ist diese Gebühr?', zh: '这笔费用到底是干什么的？' },
+          { de: 'Das ist absolut unverständlich!', zh: '这完全说不通！' },
+          { de: 'Kreativ, wofür hier alles Geld verlangt wird.', zh: '你们这里收费项目还真是挺有创意。' }
+        ],
+        responseCore: [
+          { de: 'Ich erkläre Ihnen die Positionen gern Schritt für Schritt.', zh: '我可以一步一步给您解释这些项目。' },
+          { de: 'Lassen Sie uns gemeinsam auf die Buchung schauen, dann wird es klarer.', zh: '我们一起看这笔记录，这样会更清楚。' }
+        ],
+        strongerCore: [
+          { de: 'Wenn das nicht nachvollziehbar ist, hätte ich es bitte gern schriftlich.', zh: '如果这笔费用解释不清，我希望得到书面说明。' },
+          { de: 'Über die Sache sprechen wir gern, aber bitte ohne Unterstellungen.', zh: '事情可以谈，但请不要主观指责。' }
+        ]
+      },
+      {
+        id: 'amt', label: 'Bürgeramt / 外管局', place: 'Amt / Behörde', context: '缺材料、排队、预约和流程问题引发的高压对话。',
+        openerCore: [
+          { de: 'Welche Unterlagen fehlen noch?', zh: '还缺哪些材料？' },
+          { de: 'Mir wurde gesagt, das reicht so…', zh: '别人跟我说这些就够了……' },
+          { de: 'Jedes Mal fehlt etwas!', zh: '每次都缺东西！' },
+          { de: 'Man weiß nie, welches Spiel heute gespielt wird.', zh: '永远不知道今天又是哪一套规则。' }
+        ],
+        responseCore: [
+          { de: 'Dann sagen Sie mir bitte ganz konkret, was heute noch fehlt.', zh: '那请您具体告诉我，今天到底还缺什么。' },
+          { de: 'Ich möchte nichts falsch machen, deshalb frage ich noch einmal sauber nach.', zh: '我是不想出错，所以再清楚确认一遍。' }
+        ],
+        strongerCore: [
+          { de: 'Ich brauche jetzt eine eindeutige Auskunft oder die zuständige Person.', zh: '我现在需要明确答复，或者请负责人员过来。' },
+          { de: 'Bitte geben Sie mir das schriftlich, damit es beim nächsten Termin nicht wieder anders heißt.', zh: '请您书面写明，免得下次又变了说法。' }
+        ]
+      },
+      {
+        id: 'coworker', label: '同事（职场）', place: 'Büro / Team', context: '工作分工、甩锅、误解和被动攻击式对话。',
+        openerCore: [
+          { de: 'Ich sehe das etwas anders.', zh: '我看法有点不同。' },
+          { de: 'So war das eigentlich nicht gedacht…', zh: '本来其实不是这么安排的……' },
+          { de: 'Das funktioniert so nicht!', zh: '这样根本行不通！' },
+          { de: 'Spannend, wie sich Zuständigkeiten plötzlich verschieben.', zh: '真有意思，职责突然就转移了。' }
+        ],
+        responseCore: [
+          { de: 'Dann halten wir kurz fest, wer was übernimmt.', zh: '那我们简短确认一下，各自负责什么。' },
+          { de: 'Ich möchte Missverständnisse vermeiden, deshalb klären wir das jetzt direkt.', zh: '我想避免误会，所以我们现在直接说清楚。' }
+        ],
+        strongerCore: [
+          { de: 'Wenn das weiter unsachlich bleibt, klären wir es im größeren Kreis.', zh: '如果继续不理性，我们就拉上更多人一起协调。' },
+          { de: 'Bitte bleiben wir bei Aufgaben und Fakten, nicht bei Spitzen.', zh: '请聚焦任务和事实，不要夹枪带棒。' }
+        ]
+      },
+      {
+        id: 'email', label: '邮件冲突', place: 'E-Mail / Kommunikation', context: '邮件里语气冲、误解升级或甩锅。',
+        openerCore: [
+          { de: 'Wir sollten das abstimmen.', zh: '我们应该把这件事先对齐。' },
+          { de: 'Ich glaube, da gibt es ein Missverständnis…', zh: '我觉得这里有点误会……' },
+          { de: 'Das habe ich so nie gesagt!', zh: '我从来没这么说过！' },
+          { de: 'Wie bereits mehrfach erwähnt.', zh: '正如我已经多次提到的那样。' }
+        ],
+        responseCore: [
+          { de: 'Lassen Sie uns die Punkte kurz strukturiert festhalten, dann ist es eindeutig.', zh: '我们把要点结构化写清楚，这样就明确了。' },
+          { de: 'Ich antworte gern konkret auf jeden Punkt einzeln.', zh: '我可以逐条明确回复。' }
+        ],
+        strongerCore: [
+          { de: 'Bitte formulieren wir das sachlich, damit die Abstimmung nicht weiter eskaliert.', zh: '请我们保持理性措辞，避免沟通继续升级。' },
+          { de: 'Wenn nötig, holen wir die zuständige Person in den Verteiler.', zh: '如有需要，我们把负责人加进抄送。' }
+        ]
+      },
+      {
+        id: 'return', label: '退货', place: 'Service / Kasse', context: '商品退货、质量问题、店员拒绝处理。',
+        openerCore: [
+          { de: 'Ich möchte das zurückgeben.', zh: '我想退这个。' },
+          { de: 'Das funktioniert nicht richtig…', zh: '这个用得不正常……' },
+          { de: 'Ich will mein Geld zurück!', zh: '我要退款！' },
+          { de: 'Qualität scheint optional zu sein.', zh: '看来质量在这里是可选项。' }
+        ],
+        responseCore: [
+          { de: 'Dann schauen wir uns den Beleg und den Zustand kurz zusammen an.', zh: '那我们一起看一下小票和商品状态。' },
+          { de: 'Ich sage Ihnen sofort, welche Optionen nach der Regel möglich sind.', zh: '我马上告诉您按规定有哪些处理方式。' }
+        ],
+        strongerCore: [
+          { de: 'Wenn die normale Rückgabe nicht geht, brauche ich jetzt eine klare Begründung.', zh: '如果不能正常退货，我现在需要明确理由。' },
+          { de: 'Wir können das jetzt korrekt lösen oder ich spreche mit der Leitung.', zh: '这件事要么现在按流程解决，要么我找负责人。' }
+        ]
+      },
+      {
+        id: 'contract', label: '运营商 / 合同', place: 'Vertrag / Anbieter', context: '手机、网络、订阅等合约条款争议。',
+        openerCore: [
+          { de: 'Dem habe ich nicht zugestimmt.', zh: '我没有同意这个。' },
+          { de: 'So war das nicht abgesprochen…', zh: '之前根本不是这么说的……' },
+          { de: 'Das ist eine Frechheit!', zh: '这也太离谱了！' },
+          { de: 'Interessant, was plötzlich alles im Vertrag steht.', zh: '挺有意思，合同里突然多出这么多内容。' }
+        ],
+        responseCore: [
+          { de: 'Dann prüfen wir bitte gemeinsam, was genau schriftlich vereinbart wurde.', zh: '那我们一起核对一下，书面到底约定了什么。' },
+          { de: 'Ich erkläre Ihnen gern die Vertragsstelle, auf die sich das bezieht.', zh: '我可以给您解释，对应的是合同里的哪一条。' }
+        ],
+        strongerCore: [
+          { de: 'Wenn das nicht transparent erklärt wird, widerspreche ich dem schriftlich.', zh: '如果解释不透明，我会书面提出异议。' },
+          { de: 'Ich brauche jetzt eine nachvollziehbare Grundlage, nicht nur Behauptungen.', zh: '我现在需要可核实的依据，而不是口头说法。' }
+        ]
+      },
+      {
+        id: 'roommate', label: '室友', place: 'WG / Wohnung', context: '卫生、厨房、公共区域和作息习惯冲突。',
+        openerCore: [
+          { de: 'Wir sollten das besser regeln.', zh: '我们得把这件事安排得更清楚。' },
+          { de: 'Kannst du bitte aufräumen?', zh: '你能不能收拾一下？' },
+          { de: 'So geht das nicht!', zh: '这样真的不行！' },
+          { de: 'Ordnung ist wohl eher ein Vorschlag für dich.', zh: '看来“整洁”对你来说只是建议。' }
+        ],
+        responseCore: [
+          { de: 'Okay, lass uns kurz klare Regeln für die gemeinsamen Räume festlegen.', zh: '好，我们简短定一下公共空间的规则。' },
+          { de: 'Ich kümmere mich darum. Lass uns trotzdem normal miteinander reden.', zh: '我会处理，但我们还是正常一点说话。' }
+        ],
+        strongerCore: [
+          { de: 'Wenn das so weitergeht, müssen wir das verbindlich absprechen.', zh: '如果继续这样，我们就得正式约定。' },
+          { de: 'Ich rede gern über das Problem, aber nicht mit Seitenhieben.', zh: '问题可以谈，但别夹带讽刺。' }
+        ]
+      },
+      {
+        id: 'relationship', label: '情侣', place: 'Beziehung / Alltag', context: '沟通不畅、忽视对方、重复冲突。',
+        openerCore: [
+          { de: 'Ich fühle mich nicht verstanden.', zh: '我觉得自己没有被理解。' },
+          { de: 'Du hörst mir nicht zu…', zh: '你根本没在听我说……' },
+          { de: 'Immer das Gleiche!', zh: '又是老样子！' },
+          { de: 'Klar, ich rede – und du ignorierst es einfach.', zh: '当然啊，我在说话，而你就直接无视。' }
+        ],
+        responseCore: [
+          { de: 'Okay, ich höre dir jetzt konkret zu. Sag mir bitte, was dich gerade am meisten verletzt.', zh: '好，我现在认真听。请你告诉我，什么最让你难受。' },
+          { de: 'Lass uns kurz einen Moment runterfahren und dann normal weiterreden.', zh: '我们先缓一下，然后正常继续说。' }
+        ],
+        strongerCore: [
+          { de: 'Ich rede weiter, wenn wir beide respektvoll bleiben.', zh: '只有在彼此保持尊重的前提下，我才继续谈。' },
+          { de: 'Wir müssen das lösen, aber nicht, indem wir uns nur Vorwürfe machen.', zh: '这件事要解决，但不能只靠互相指责。' }
+        ]
+      },
+      {
+        id: 'queue', label: '插队', place: 'Warteschlange', context: '排队时有人插队，引发短时间高压冲突。',
+        openerCore: [
+          { de: 'Ich war vor Ihnen dran.', zh: '我明明排在您前面。' },
+          { de: 'Ich war eigentlich vor dir…', zh: '其实是我在你前面……' },
+          { de: 'Hier wird nicht vorgedrängelt!', zh: '这里不许插队！' },
+          { de: 'Warteschlangen gelten wohl nicht für alle.', zh: '看来排队规则不是对所有人都适用。' }
+        ],
+        responseCore: [
+          { de: 'Kein Problem, gehen Sie bitte wieder ans Ende der Schlange.', zh: '没问题，请您回到队尾。' },
+          { de: 'Wir klären das schnell: Wer war zuerst hier?', zh: '我们快速确认一下：到底谁先到。' }
+        ],
+        strongerCore: [
+          { de: 'Wenn Sie sich nicht einordnen, klären wir das mit dem Personal.', zh: '如果您不回去排队，我们就找工作人员。' },
+          { de: 'Diskutieren bringt nichts, die Reihenfolge ist klar.', zh: '争论没意义，顺序很清楚。' }
+        ]
+      },
+      {
+        id: 'accused', label: '被指责', place: 'Alltag / Missverständnis', context: '被别人误会、无端责怪或突然被甩锅。',
+        openerCore: [
+          { de: 'Das war keine Absicht.', zh: '那不是故意的。' },
+          { de: 'Hey, ich hab nichts gemacht…', zh: '喂，我什么都没做……' },
+          { de: 'Was soll das jetzt?!', zh: '这又是什么意思？！' },
+          { de: 'Natürlich, ich bin jetzt wieder schuld.', zh: '当然了，现在又成了我的错。' }
+        ],
+        responseCore: [
+          { de: 'Lassen Sie uns kurz prüfen, was tatsächlich passiert ist.', zh: '我们先核对一下，实际到底发生了什么。' },
+          { de: 'Ich höre mir den Vorwurf an, aber bitte ohne Unterstellungen.', zh: '我愿意听您说，但请不要先入为主。' }
+        ],
+        strongerCore: [
+          { de: 'Wenn Sie mir etwas vorwerfen, dann bitte mit konkreten Fakten.', zh: '如果您要指责我，请拿出具体事实。' },
+          { de: 'Ich lasse mir nicht einfach pauschal die Schuld geben.', zh: '我不会接受这种一概而论地把责任推给我。' }
+        ]
+      }
+    ];
+
+    const ALL_SCENARIOS = [...BASE_SCENARIOS, ...SCENE_LIBRARY];
+
+    const PHRASE_BANK_BASE = [
+      {
+        title: '稳住局面',
+        items: [
+          { de: 'Einen Moment bitte.', zh: '请稍等一下。' },
+          { de: 'Ich habe Sie verstanden.', zh: '我明白您的意思了。' },
+          { de: 'Lassen Sie mich kurz etwas dazu sagen.', zh: '请让我简短说两句。' }
+        ]
+      },
+      {
+        title: '设定界限',
+        items: [
+          { de: 'Bitte sprechen Sie normal mit mir.', zh: '请您好好跟我说话。' },
+          { de: 'Sie müssen mich nicht so anschreien.', zh: '您没必要这样对我大喊。' },
+          { de: 'Bitte halten Sie ein bisschen Abstand.', zh: '请您稍微保持一点距离。' }
+        ]
+      },
+      {
+        title: '把对话拉回事实',
+        items: [
+          { de: "Worum geht es jetzt ganz konkret?", zh: '现在具体问题到底是什么？' },
+          { de: 'Sagen Sie mir bitte den nächsten Schritt.', zh: '请您告诉我下一步该怎么办。' },
+          { de: 'Welche Lösung schlagen Sie konkret vor?', zh: '您具体建议怎么解决？' }
+        ]
+      },
+      {
+        title: '升级到正式处理',
+        items: [
+          { de: 'Dann sprechen wir bitte mit der zuständigen Person.', zh: '那我们请负责的人来处理。' },
+          { de: 'Ich möchte das gern dokumentieren.', zh: '我想把这件事记录下来。' },
+          { de: 'Wenn das so weitergeht, beende ich das Gespräch jetzt.', zh: '如果继续这样，我现在就结束这段对话。' }
+        ]
+      }
+    ];
+
+    const state = {
+      sceneId: 'office',
+      styleMode: 'neutral',
+      baseSpeed: 1.00,
+      showSubtitles: false,
+      showChinese: true,
+      timer: 8,
+      running: false,
+      voices: [],
+      germanVoice: null,
+      currentScene: null,
+      round: null,
+      intervalId: null,
+      isRecording: false,
+      recordingSeconds: 0,
+      recordedUrl: '',
+      isShadowing: false,
+      shadowPhase: '待机',
+      shadowTarget: '',
+      recordingTarget: '暂未指定',
+      meterAnim: 0
+    };
+
+    const refs = { recorder: null, stream: null, chunks: [], meterTimer: null, shadowTimer: null, recordingTimer: null, objectUrl: null };
+    const $ = (id) => document.getElementById(id);
+
+    function randomOf(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+    function formatTime(sec){ const m = Math.floor(sec/60); const s = sec % 60; return `${m}:${String(s).padStart(2,'0')}`; }
+    function effectiveRate(extra = 0){ return Math.min(2.2, Math.max(0.8, state.baseSpeed * GLOBAL_SPEED_BOOST + extra)); }
+    function getFilteredScenes(){ return state.sceneId === 'all' ? ALL_SCENARIOS : ALL_SCENARIOS.filter(s => s.id === state.sceneId); }
+    function loadGermanVoice(){
+      const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+      const deVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('de'));
+      state.germanVoice = deVoices.find(v => /google|natural|wavenet/i.test(v.name)) || deVoices[0] || null;
+      state.voices = deVoices;
+    }
+
+    function applyStyle(text, mode, role, sceneId){
+      let t = text;
+      const markers = [];
+      if (mode === 'neutral') {
+        t = t.replace(/\bmal\b/gi, '').replace(/\beben\b/gi, '').replace(/\s+/g, ' ').trim();
+      }
+      if (mode === 'umgangssprachlich') {
+        if (role === 'opener' && !/^Also[,]?/i.test(t) && Math.random() < 0.42) { t = 'Also, ' + t; markers.push('also'); }
+        t = t.replace(/Ich habe/gi, 'Ich hab');
+        t = t.replace(/Worum geht es/gi, "Worum geht's");
+        if (Math.random() < 0.35 && !/mal ehrlich|ganz ehrlich/i.test(t)) { t = 'Mal ehrlich, ' + t.charAt(0).toLowerCase() + t.slice(1); markers.push('mal ehrlich'); }
+      }
+      if (mode === 'genervt') {
+        if (!/so läuft das nicht/i.test(t) && role === 'opener' && Math.random() < 0.5) { t = 'So läuft das nicht. ' + t; markers.push('so läuft das nicht'); }
+        if (!/ganz ehrlich|mal ehrlich|jetzt mal/i.test(t) && Math.random() < 0.5) { t = 'Ganz ehrlich, ' + t.charAt(0).toLowerCase() + t.slice(1); markers.push('ganz ehrlich'); }
+        if (role !== 'response' && Math.random() < 0.28 && !/Das ist doch nicht Ihr Ernst/i.test(t)) { t += ' Das ist doch nicht Ihr Ernst.'; markers.push('das ist doch nicht Ihr Ernst'); }
+      }
+      if (mode === 'bitchy') {
+        t = t.replace(/Ich habe/gi, 'Ich hab');
+        if (role === 'opener' && !/interessant|na klar|wie überraschend/i.test(t) && Math.random() < 0.45) {
+          const intros = ['Interessant, dass ', 'Na klar, ', 'Wie überraschend, '];
+          const intro = intros[Math.floor(Math.random() * intros.length)];
+          if (intro === 'Interessant, dass ' && /^[A-ZÄÖÜ]/.test(t)) {
+            t = intro + t.charAt(0).toLowerCase() + t.slice(1);
+          } else {
+            t = intro + t;
+          }
+          markers.push('bitchy');
+        }
+        if (sceneId === 'coworker' && role === 'opener' && Math.random() < 0.35) t += ' Spannend.';
+        if (role === 'stronger' && Math.random() < 0.25 && !/Natürlich|Na klar/i.test(t)) t = 'Na klar, ' + t.charAt(0).toLowerCase() + t.slice(1);
+      }
+      t = t.replace(/\s+,/g, ',').replace(/\s+\./g, '.').replace(/\s+/g, ' ').trim();
+      t = t.replace(/^,\s*/, '');
+      const lower = t.toLowerCase();
+      FILLERS.forEach(f => { if (lower.includes(f.toLowerCase()) && !markers.includes(f)) markers.push(f); });
+      return { text: t, markers };
+    }
+    function createRound(scene){
+      const openerBase = randomOf(scene.openerCore);
+      const responseBase = randomOf(scene.responseCore);
+      const strongerBase = randomOf(scene.strongerCore);
+      const openerStyled = applyStyle(openerBase.de, state.styleMode, 'opener', scene.id);
+      const responseStyled = applyStyle(responseBase.de, state.styleMode === 'genervt' ? 'umgangssprachlich' : state.styleMode, 'response', scene.id);
+      const strongerStyled = applyStyle(strongerBase.de, state.styleMode, 'stronger', scene.id);
+      return {
+        opener: { de: openerStyled.text, zh: openerBase.zh, markers: openerStyled.markers },
+        response: { de: responseStyled.text, zh: responseBase.zh, markers: responseStyled.markers },
+        stronger: { de: strongerStyled.text, zh: strongerBase.zh, markers: strongerStyled.markers }
+      };
+    }
+
+    function buildPhraseBank(){
+      return PHRASE_BANK_BASE.map(group => ({
+        title: group.title,
+        items: group.items.map(item => {
+          const styled = applyStyle(item.de, state.styleMode, 'response', 'generic');
+          return { de: styled.text, zh: item.zh };
+        })
+      }));
+    }
+
+    function speak(text, rate, onEnd){
+      if (!('speechSynthesis' in window)) { alert('当前浏览器不支持 TTS，建议使用 Chrome / Edge / Safari。'); return; }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'de-DE';
+      u.rate = typeof rate === 'number' ? rate : effectiveRate();      u.volume = 1;
+      if (state.germanVoice) u.voice = state.germanVoice;
+      if (typeof onEnd === 'function') u.onend = onEnd;
+      window.speechSynthesis.speak(u);
+    }
+
+    function resetTimerDisplay(){
+      $('timerValue').textContent = `${state.timer}s`;
+      $('timerBox').classList.toggle('running', state.running);
+    }
+    function clearMainTimer(){ if (state.intervalId) { clearInterval(state.intervalId); state.intervalId = null; } }
+    function startCountdown(){
+      clearMainTimer();
+      state.timer = 8;
+      state.running = true;
+      resetTimerDisplay();
+      state.intervalId = setInterval(() => {
+        state.timer -= 1;
+        if (state.timer <= 0) { state.timer = 0; state.running = false; clearMainTimer(); }
+        resetTimerDisplay();
+      }, 1000);
+    }
+
+    function updateRecordingStatus(text){ $('recordingStatus').textContent = `录音状态：${text}`; }
+    function updateRecordMeter(){ $('recordMeter').style.width = `${state.meterAnim}%`; }
+    function startMeterAnimation(){
+      stopMeterAnimation();
+      refs.meterTimer = setInterval(() => {
+        state.meterAnim = (state.meterAnim + 13) % 100;
+        updateRecordMeter();
+      }, 180);
+    }
+    function stopMeterAnimation(){
+      if (refs.meterTimer) clearInterval(refs.meterTimer);
+      refs.meterTimer = null;
+      state.meterAnim = 0;
+      updateRecordMeter();
+    }
+
+    function setAudioUrl(url){
+      const audio = $('userAudio');
+      if (url) {
+        audio.src = url;
+        audio.style.display = 'block';
+      } else {
+        audio.removeAttribute('src');
+        audio.style.display = 'none';
+      }
+    }
+
+    function cleanupMedia(){
+      if (refs.stream) {
+        refs.stream.getTracks().forEach(track => track.stop());
+        refs.stream = null;
+      }
+      refs.recorder = null;
+    }
+    function clearRecordingTimer(){ if (refs.recordingTimer) clearInterval(refs.recordingTimer); refs.recordingTimer = null; }
+
+    async function startRecording(label, targetText){
+      if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined')) {
+        alert('当前浏览器不支持麦克风录音。建议使用最新版 Chrome / Edge。');
+        return false;
+      }
+      if (state.isRecording) return false;
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        refs.stream = stream;
+        refs.chunks = [];
+        const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : 'audio/webm');
+        const recorder = new MediaRecorder(stream, { mimeType });
+        refs.recorder = recorder;
+        recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) refs.chunks.push(e.data); };
+        recorder.onstop = () => {
+          const blob = new Blob(refs.chunks, { type: recorder.mimeType || 'audio/webm' });
+          if (refs.objectUrl) URL.revokeObjectURL(refs.objectUrl);
+          refs.objectUrl = URL.createObjectURL(blob);
+          state.recordedUrl = refs.objectUrl;
+          setAudioUrl(state.recordedUrl);
+          state.isRecording = false;
+          clearRecordingTimer();
+          stopMeterAnimation();
+          updateRecordingStatus('已完成，可回放');
+          cleanupMedia();
+        };
+        recorder.start();
+        state.isRecording = true;
+        state.recordingSeconds = 0;
+        $('recordTime').textContent = formatTime(0);
+        state.recordingTarget = targetText || '自由录音';
+        $('recordingTarget').textContent = state.recordingTarget;
+        updateRecordingStatus(label || '录音中');
+        startMeterAnimation();
+        refs.recordingTimer = setInterval(() => {
+          state.recordingSeconds += 1;
+          $('recordTime').textContent = formatTime(state.recordingSeconds);
+        }, 1000);
+        return true;
+      } catch (err) {
+        console.error(err);
+        updateRecordingStatus('无法访问麦克风，请检查权限');
+        cleanupMedia();
+        return false;
+      }
+    }
+
+    function stopRecording(){
+      if (refs.recorder && refs.recorder.state !== 'inactive') refs.recorder.stop();
+      state.isRecording = false;
+    }
+
+    function clearRecording(){
+      if (refs.objectUrl) URL.revokeObjectURL(refs.objectUrl);
+      refs.objectUrl = null;
+      state.recordedUrl = '';
+      setAudioUrl('');
+      state.recordingSeconds = 0;
+      $('recordTime').textContent = formatTime(0);
+      state.recordingTarget = '暂未指定';
+      $('recordingTarget').textContent = state.recordingTarget;
+      updateRecordingStatus('待机');
+      stopMeterAnimation();
+    }
+
+    function playRecorded(){ if (state.recordedUrl) $('userAudio').play(); }
+
+    async function startShadowing(text, label){
+      if (state.isShadowing || state.isRecording) return;
+      state.isShadowing = true;
+      state.shadowTarget = text;
+      $('shadowTarget').textContent = text;
+      state.shadowPhase = '准备中：先听一遍慢速示范';
+      $('shadowPhase').textContent = `状态：${state.shadowPhase}`;
+      clearRecording();
+      speak(text, Math.max(0.95, effectiveRate() - 0.18), async () => {
+        state.shadowPhase = '开始跟读：已开启录音并播放原句';
+        $('shadowPhase').textContent = `状态：${state.shadowPhase}`;
+        const ok = await startRecording(label || '跟读录音', text);
+        if (!ok) { state.isShadowing = false; state.shadowPhase = '录音失败'; $('shadowPhase').textContent = `状态：${state.shadowPhase}`; return; }
+        speak(text, effectiveRate(0.02));
+        const timeout = Math.max(2600, text.length * 80);
+        refs.shadowTimer = setTimeout(() => {
+          stopRecording();
+          state.isShadowing = false;
+          state.shadowPhase = '跟读完成：可以回放自己的录音';
+          $('shadowPhase').textContent = `状态：${state.shadowPhase}`;
+        }, timeout);
+      });
+    }
+
+    function cancelShadowing(){
+      if (refs.shadowTimer) clearTimeout(refs.shadowTimer);
+      refs.shadowTimer = null;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (state.isRecording) stopRecording();
+      state.isShadowing = false;
+      state.shadowPhase = '已取消';
+      $('shadowPhase').textContent = `状态：${state.shadowPhase}`;
+    }
+
+    function renderSelect(){
+      const sel = $('sceneSelect');
+      sel.innerHTML = '';
+      const allOpt = document.createElement('option'); allOpt.value = 'all'; allOpt.textContent = '随机全部场景'; sel.appendChild(allOpt);
+      ALL_SCENARIOS.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.id; opt.textContent = `${s.label} / ${s.place}`; sel.appendChild(opt);
+      });
+      sel.value = state.sceneId;
+      $('modeSelect').value = state.styleMode;
+    }
+
+    function renderModeMeta(){
+      const meta = MODE_META[state.styleMode];
+      $('modeDesc').textContent = meta.desc;
+      const wrap = $('modeTags');
+      wrap.innerHTML = '';
+      meta.tags.forEach(tag => {
+        const span = document.createElement('span');
+        span.className = 'tag';
+        span.textContent = tag;
+        wrap.appendChild(span);
+      });
+    }
+    function renderMain(){
+      const scene = state.currentScene;
+      const round = state.round;
+      $('sceneTitle').textContent = `${scene.label} · ${scene.place}`;
+      $('sceneContext').textContent = scene.context;
+      $('speedLabel').textContent = `${state.baseSpeed.toFixed(2)}x`;      $('speedRange').value = String(state.baseSpeed.toFixed(2));      $('sceneSelect').value = state.sceneId;
+      $('modeSelect').value = state.styleMode;
+      $('switchSubtitles').classList.toggle('on', state.showSubtitles);
+      $('switchChinese').classList.toggle('on', state.showChinese);
+      const openerText = $('openerText');
+      const openerNoSubtitle = $('openerNoSubtitle');
+      if (state.showSubtitles) {
+        openerText.style.display = 'block';
+        openerNoSubtitle.style.display = 'none';
+        openerText.textContent = round.opener.de;
+      } else {
+        openerText.style.display = 'none';
+        openerNoSubtitle.style.display = 'block';
+      }
+      $('openerZh').textContent = state.showChinese ? round.opener.zh : '';
+      $('responseText').textContent = round.response.de;
+      $('responseZh').textContent = state.showChinese ? round.response.zh : '';
+      $('strongerText').textContent = round.stronger.de;
+      $('strongerZh').textContent = state.showChinese ? round.stronger.zh : '';
+      renderModeMeta();
+      renderPhrases();
+      renderTips();
+      resetTimerDisplay();
+    }
+
+    function renderPhrases(){
+      const wrap = $('phraseGrid');
+      wrap.innerHTML = '';
+      buildPhraseBank().forEach(group => {
+        const div = document.createElement('div');
+        div.className = 'group';
+        div.innerHTML = `<div class="group-title">${group.title}</div>`;
+        group.items.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'phrase-item';
+          btn.innerHTML = `<div class="phrase-de">${item.de}</div>${state.showChinese ? `<div class="phrase-zh">${item.zh}</div>` : ''}`;
+          btn.addEventListener('click', () => speak(item.de, effectiveRate()));
+          div.appendChild(btn);
+        });
+        wrap.appendChild(div);
+      });
+    }
+
+    function renderTips(){
+      const root = $('tipsArea');
+      root.innerHTML = '';
+      const blocks = [
+        {
+          cls: 'tip-box',
+          title: '三步公式',
+          html: `<div>① 承接信息：<strong>Ich habe Sie verstanden.</strong></div><div>② 设定边界：<strong>Bitte sprechen Sie normal mit mir.</strong></div><div>③ 推动解决：<strong>Was ist jetzt konkret der nächste Schritt?</strong></div>`
+        },
+        {
+          cls: 'tip-box',
+          title: '怎么用五档模式',
+          html: `<ul><li><strong>neutral</strong>：先听懂内容。</li><li><strong>umgangssprachlich</strong>：练真实生活里的口语节奏和语气词。</li><li><strong>genervt</strong>：练高压环境下的理解能力。</li><li><strong>bitchy</strong>：练德国式阴阳怪气、带刺但不爆粗的表达识别。</li></ul>`
+        },
+        {
+          cls: 'tip-box green',
+          title: '现实里更安全的升级方式',
+          html: `<ul><li>要求对方说慢一点、重复一遍、改用事实表达。</li><li>需要时要求主管、前台负责人、安保或书面说明。</li><li>如果对方逼近、持续威吓或让你感到不安全：结束对话并离开，必要时寻求现场帮助。</li></ul>`
+        }
+      ];
+      blocks.forEach(b => {
+        const div = document.createElement('div');
+        div.className = b.cls;
+        div.innerHTML = `<div class="tip-title">${b.title}</div>${b.html}`;
+        root.appendChild(div);
+      });
+    }
+
+    function renewRound(){
+      const scenes = getFilteredScenes();
+      state.currentScene = randomOf(scenes);
+      state.round = createRound(state.currentScene);
+      clearMainTimer();
+      state.running = false;
+      state.timer = 8;
+      cancelShadowing();
+      renderMain();
+    }
+
+    function updateVoiceStatus(){
+      const node = $('voiceStatus');
+      if (!('speechSynthesis' in window)) { node.textContent = '语音状态：当前浏览器不支持 TTS。建议使用最新版 Chrome / Edge / Safari。'; return; }
+      const voice = state.germanVoice;
+      node.textContent = voice ? `语音状态：已载入德语语音 → ${voice.name} (${voice.lang})` : '语音状态：浏览器已启用 TTS，但暂未找到理想的德语语音；将尝试使用系统默认 de-DE 朗读。';
+    }
+
+    function loadVoices(){
+      if (!('speechSynthesis' in window)) return;
+      loadGermanVoice();
+      updateVoiceStatus();
+    }
+
+    function bindEvents(){
+      $('sceneSelect').addEventListener('change', e => { state.sceneId = e.target.value; renewRound(); });
+      $('modeSelect').addEventListener('change', e => { state.styleMode = e.target.value; renewRound(); });
+      $('speedRange').addEventListener('input', e => { state.baseSpeed = parseFloat(e.target.value); $('speedLabel').textContent = `${state.baseSpeed.toFixed(2)}x`; });      $('toggleSubtitles').addEventListener('click', () => { state.showSubtitles = !state.showSubtitles; renderMain(); });
+      $('toggleChinese').addEventListener('click', () => { state.showChinese = !state.showChinese; renderMain(); });      $('btnNext').addEventListener('click', renewRound);
+      $('btnNext2').addEventListener('click', renewRound);
+      $('btnReset').addEventListener('click', () => { clearMainTimer(); state.running = false; state.timer = 8; resetTimerDisplay(); cancelShadowing(); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); });
+      $('btnStart').addEventListener('click', () => { startCountdown(); speak(state.round.opener.de, effectiveRate(0.08)); });
+      $('btnDrill').addEventListener('click', () => { startCountdown(); speak(state.round.opener.de, effectiveRate(0.08)); });
+      $('playOpener').addEventListener('click', () => speak(state.round.opener.de, effectiveRate(0.08)));
+      $('playResponse').addEventListener('click', () => speak(state.round.response.de, effectiveRate()));
+      $('playStronger').addEventListener('click', () => speak(state.round.stronger.de, effectiveRate()));
+      $('btnRecordFree').addEventListener('click', () => startRecording('自由录音中', '自由录音'));
+      $('btnStopRecord').addEventListener('click', stopRecording);
+      $('btnPlayRecord').addEventListener('click', playRecorded);
+      $('btnClearRecord').addEventListener('click', clearRecording);
+      $('btnShadowOpener').addEventListener('click', () => startShadowing(state.round.opener.de, '跟读对方台词'));
+      $('btnShadowResponse').addEventListener('click', () => startShadowing(state.round.response.de, '跟读推荐回应'));
+      $('btnShadowStrong').addEventListener('click', () => startShadowing(state.round.stronger.de, '跟读边界表达'));
+      $('btnCancelShadow').addEventListener('click', cancelShadowing);
+      window.addEventListener('beforeunload', () => { cancelShadowing(); clearMainTimer(); cleanupMedia(); if (refs.objectUrl) URL.revokeObjectURL(refs.objectUrl); });
+    }
+
+    function init(){
+      renderSelect();
+      bindEvents();
+      renewRound();
+      updateRecordingStatus('待机');
+      if ('speechSynthesis' in window) { loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; } else { updateVoiceStatus(); }
+      $('recordingTarget').textContent = state.recordingTarget;
+      $('shadowTarget').textContent = '当前未开始跟读';
+      $('shadowPhase').textContent = '状态：待机';
+      $('modeDesc').textContent = MODE_META[state.styleMode].desc;
+    }
+    init();
+  </script>
+</body>
+</html>
